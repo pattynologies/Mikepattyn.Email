@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Mainline start
         continue-on-error: true
-        uses: pattynologies/scripts/.github/actions/mainline@c0d3a5c2a449dd8781301ef5b1f1df0b5ac913ff
+        uses: $/.github/actions/mainline
         with:
           token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
           phase: start
@@ -41,16 +41,7 @@ jobs:
       - name: Mainline format
         if: always()
         continue-on-error: true
-        uses: pattynologies/scripts/.github/actions/mainline@c0d3a5c2a449dd8781301ef5b1f1df0b5ac913ff
-        with:
-          token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
-          phase: check
-          bucket: format
-          outcome: ${{ steps.format.outcome }}
-      - name: Mainline format
-        if: always()
-        continue-on-error: true
-        uses: pattynologies/scripts/.github/actions/mainline@c0d3a5c2a449dd8781301ef5b1f1df0b5ac913ff
+        uses: $/.github/actions/mainline
         with:
           token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
           phase: check
@@ -63,7 +54,7 @@ jobs:
     steps:
       - name: Mainline finish
         continue-on-error: true
-        uses: pattynologies/scripts/.github/actions/mainline@c0d3a5c2a449dd8781301ef5b1f1df0b5ac913ff
+        uses: $/.github/actions/mainline
         with:
           token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
           phase: finish

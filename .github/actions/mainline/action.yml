@@ -1,0 +1,46 @@
+name: Post Mainline ingest
+description: Post this workflow run to Mainline so the board does not list GitHub runs.
+inputs:
+  token:
+    description: Bearer token for the ingest endpoint. Pass a secret; this action cannot read secrets.
+    required: true
+  url:
+    description: Mainline ingest URL
+    required: false
+    default: https://api.mainline.pattynologies.com/api/mainline/ingest
+  phase:
+    description: start, check, or finish
+    required: true
+  bucket:
+    description: format or lint (check phase)
+    required: false
+  outcome:
+    description: Check outcome. Finish ignores this and rolls up needs.
+    required: false
+  needs:
+    description: JSON string of job results for finish rollup (needs.*.result)
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Post ingest
+      continue-on-error: true
+      shell: bash
+      env:
+        MAINLINE_TOKEN: ${{ inputs.token }}
+        MAINLINE_URL: ${{ inputs.url }}
+        MAINLINE_PHASE: ${{ inputs.phase }}
+        MAINLINE_BUCKET: ${{ inputs.bucket }}
+        MAINLINE_OUTCOME: ${{ inputs.outcome }}
+        MAINLINE_NEEDS: ${{ inputs.needs }}
+        MAINLINE_REPOSITORY: ${{ github.repository }}
+        MAINLINE_WORKFLOW: ${{ github.workflow }}
+        MAINLINE_WORKFLOW_REF: ${{ github.workflow_ref }}
+        MAINLINE_EVENT: ${{ github.event_name }}
+        MAINLINE_HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+        MAINLINE_BASE_REF: ${{ github.base_ref }}
+        MAINLINE_SHA: ${{ github.sha }}
+        MAINLINE_RUN_ID: ${{ github.run_id }}
+        MAINLINE_RUN_ATTEMPT: ${{ github.run_attempt }}
+        MAINLINE_SERVER_URL: ${{ github.server_url }}
+      run: node "${{ github.action_path }}/ingest.mjs"
