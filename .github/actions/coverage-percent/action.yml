@@ -1,0 +1,26 @@
+name: Coverage percent
+description: Read a coverage report, optionally ratchet against coverage-baseline.json, and output an integer 0-100.
+inputs:
+  report:
+    description: Coverage report file, or a directory of Cobertura files
+    required: true
+  kind:
+    description: istanbul-summary, cobertura, or coverage-py
+    required: true
+  baseline:
+    description: Path to coverage-baseline.json. When set, fail if line coverage dropped.
+    required: false
+outputs:
+  percent:
+    description: Integer coverage percent 0-100
+    value: ${{ steps.parse.outputs.percent }}
+runs:
+  using: composite
+  steps:
+    - id: parse
+      shell: bash
+      env:
+        COVERAGE_REPORT: ${{ inputs.report }}
+        COVERAGE_KIND: ${{ inputs.kind }}
+        COVERAGE_BASELINE: ${{ inputs.baseline }}
+      run: node "${{ github.action_path }}/coverage-percent.mjs"

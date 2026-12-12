@@ -20,6 +20,8 @@ jobs:
   test:
     needs: [mainline-start]
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.coverage.outputs.percent }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -29,15 +31,24 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Test
-        run: dotnet test Mikepattyn.Email.slnx --verbosity minimal
-
-      - name: Build
-        run: dotnet build Mikepattyn.Email.slnx --verbosity minimal --no-restore
+      - name: Lint
+        id: lint
+        run: dotnet format analyzers Mikepattyn.Email.slnx --verify-no-changes
+      - name: Mainline lint
+        if: always()
+        continue-on-error: true
+        uses: $/.github/actions/mainline
+        with:
+          token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
+          phase: check
+          bucket: lint
+          outcome: ${{ steps.lint.outcome }}
 
       - name: Format
         id: format
-        run: dotnet format Mikepattyn.Email.slnx --verify-no-changes
+        run: |
+          dotnet format whitespace Mikepattyn.Email.slnx --verify-no-changes
+          dotnet format style Mikepattyn.Email.slnx --verify-no-changes
       - name: Mainline format
         if: always()
         continue-on-error: true
@@ -47,6 +58,20 @@ jobs:
           phase: check
           bucket: format
           outcome: ${{ steps.format.outcome }}
+
+      - name: Test
+        run: dotnet test Mikepattyn.Email.slnx --collect:"XPlat Code Coverage" --results-directory TestResults --verbosity minimal
+
+      - name: Build
+        run: dotnet build Mikepattyn.Email.slnx --verbosity minimal --no-restore
+
+      - id: coverage
+        if: always()
+        uses: $/.github/actions/coverage-percent
+        with:
+          report: TestResults
+          kind: cobertura
+          baseline: coverage-baseline.json
   mainline-finish:
     if: always()
     needs: [mainline-start, test]
@@ -59,3 +84,4 @@ jobs:
           token: ${{ secrets.MAINLINE_INGEST_TOKEN }}
           phase: finish
           needs: ${{ toJson(needs) }}
+          coverage: ${{ needs.test.outputs.coverage }}
