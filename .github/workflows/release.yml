@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: pattynologies/scripts/.github/workflows/gitlink-release.yml@e2af166290e5e166bde026d1a659e009d3d28690
+    uses: pattynologies/scripts/.github/workflows/gitlink-release.yml@48fa48065c226ab9355898df214cf9bf0d08591a
     with:
       kind: library
       ecosystem: nuget
