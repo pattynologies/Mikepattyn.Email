@@ -20,6 +20,12 @@ inputs:
   needs:
     description: JSON string of job results for finish rollup (needs.*.result)
     required: false
+  environment:
+    description: Deploy environment name stored on the run (for example Development or Production)
+    required: false
+  coverage:
+    description: Integer coverage percent 0–100. Omit to leave a stored value unchanged.
+    required: false
 runs:
   using: composite
   steps:
@@ -33,6 +39,8 @@ runs:
         MAINLINE_BUCKET: ${{ inputs.bucket }}
         MAINLINE_OUTCOME: ${{ inputs.outcome }}
         MAINLINE_NEEDS: ${{ inputs.needs }}
+        MAINLINE_ENVIRONMENT: ${{ inputs.environment }}
+        MAINLINE_COVERAGE: ${{ inputs.coverage }}
         MAINLINE_REPOSITORY: ${{ github.repository }}
         MAINLINE_WORKFLOW: ${{ github.workflow }}
         MAINLINE_WORKFLOW_REF: ${{ github.workflow_ref }}

@@ -72,7 +72,24 @@ export function buildIngestBody(input) {
   if (phase === 'finish') {
     body.outcome = rollupFinishOutcome(input.needs ?? {});
   }
+  const environment = emptyToNull(input.environment);
+  if (environment) {
+    body.environment = environment;
+  }
+  const coverage = parseCoverage(input.coverage);
+  if (coverage != null) {
+    body.coverage = coverage;
+  }
   return body;
+}
+
+export function parseCoverage(value) {
+  if (value == null) return null;
+  const text = String(value).trim();
+  if (text === '') return null;
+  const parsed = Number(text);
+  if (!Number.isInteger(parsed)) return null;
+  return parsed;
 }
 
 export async function postIngest({ url, token, body, fetchImpl = fetch }) {
@@ -133,6 +150,8 @@ export async function main(env = process.env, options = {}) {
     reportedAt: env.MAINLINE_REPORTED_AT,
     bucket: env.MAINLINE_BUCKET,
     outcome: env.MAINLINE_OUTCOME,
+    environment: env.MAINLINE_ENVIRONMENT,
+    coverage: env.MAINLINE_COVERAGE,
     needs,
   });
 
